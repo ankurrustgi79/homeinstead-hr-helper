@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Instead HR Helper</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0F172A;
+  --surface: #1E293B;
+  --surface2: #263246;
+  --surface3: #2D3A50;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #F1F5F9;
+  --text2: #94A3B8;
+  --text3: #475569;
+  --accent: #3B82F6;
+  --accent-bg: rgba(59,130,246,0.12);
+  --accent-border: rgba(59,130,246,0.3);
+  --green: #22C55E;
+  --green-bg: rgba(34,197,94,0.1);
+  --green-border: rgba(34,197,94,0.25);
+  --green-text: #86EFAC;
+  --red: #EF4444;
+  --red-bg: rgba(239,68,68,0.1);
+  --red-border: rgba(239,68,68,0.25);
+  --red-text: #FCA5A5;
+  --amber: #F59E0B;
+  --amber-bg: rgba(245,158,11,0.1);
+  --amber-border: rgba(245,158,11,0.25);
+  --amber-text: #FCD34D;
+  --natick: #60A5FA;
+  --natick-bg: rgba(96,165,250,0.1);
+  --sturbridge: #34D399;
+  --sturbridge-bg: rgba(52,211,153,0.1);
+  --northborough: #A78BFA;
+  --northborough-bg: rgba(167,139,250,0.1);
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; min-height: 100vh; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── Layout ── */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── Header ── */
+.header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 1.5rem; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+.header-left { display: flex; align-items: center; gap: 12px; }
+.logo { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: white; flex-shrink: 0; }
+.app-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.app-sub { font-size: 11px; color: var(--text3); font-weight: 400; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.hbtn { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: var(--radius); border: 1px solid var(--border2); background: transparent; color: var(--text2); cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.15s; }
+.hbtn:hover { background: var(--surface2); color: var(--text); }
+.hbtn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+.hbtn.primary:hover { opacity: 0.9; }
+
+/* ── Nav tabs ── */
+.nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 1.5rem; display: flex; gap: 0; }
+.nav-tab { font-size: 13px; font-weight: 500; padding: 12px 16px; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.nav-badge { font-size: 10px; background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); padding: 1px 6px; border-radius: 999px; font-weight: 500; }
+
+/* ── Main body ── */
+.main { flex: 1; padding: 1.5rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+/* ── Page views ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── Summary cards ── */
+.summary-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 1.5rem; }
+.summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; }
+.summary-card .slabel { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+.summary-card .svalue { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.svalue.green { color: var(--green); }
+.svalue.red { color: var(--red); }
+.svalue.amber { color: var(--amber); }
+.svalue.blue { color: var(--accent); }
+
+/* ── Alert banner ── */
+.alert-banner { background: var(--amber-bg); border: 1px solid var(--amber-border); border-radius: var(--radius-lg); padding: 10px 14px; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--amber-text); }
+.alert-chip { font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.alert-chip.expired { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+.alert-chip.soon { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+
+/* ── Site section ── */
+.site-section { margin-bottom: 1.5rem; }
+.site-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-radius: var(--radius); margin-bottom: 8px; }
+.site-name { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.site-dot { width: 8px; height: 8px; border-radius: 50%; }
+.site-pill { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 999px; }
+
+/* ── Candidate card ── */
+.cand-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 8px; overflow: hidden; transition: border-color 0.15s; }
+.cand-card:hover { border-color: var(--border2); }
+.cand-header { display: flex; align-items: center; gap: 12px; padding: 13px 16px; cursor: pointer; user-select: none; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.cand-info { flex: 1; }
+.cand-name { font-size: 14px; font-weight: 600; color: var(--text); }
+.cand-meta { font-size: 12px; color: var(--text3); display: flex; align-items: center; gap: 8px; margin-top: 1px; }
+.cand-meta-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text3); }
+.pct-wrap { display: flex; align-items: center; gap: 10px; }
+.pct-track { width: 80px; height: 4px; background: var(--border2); border-radius: 99px; overflow: hidden; }
+.pct-fill { height: 100%; border-radius: 99px; transition: width 0.4s; }
+.pct-num { font-size: 13px; font-weight: 600; min-width: 36px; text-align: right; }
+.status-pill { font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.status-pill.complete { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+.status-pill.progress { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+.status-pill.pending { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+.chevron { font-size: 14px; color: var(--text3); transition: transform 0.2s; margin-left: 6px; }
+.chevron.open { transform: rotate(180deg); }
+
+/* ── Doc list ── */
+.doc-list { border-top: 1px solid var(--border); }
+.subsec-hdr { font-size: 10px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text3); padding: 8px 16px 5px; background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--border); }
+.doc-row { display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; transition: background 0.1s; }
+.doc-row:last-child { border-bottom: none; }
+.doc-row:hover { background: rgba(255,255,255,0.02); }
+.doc-check { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; transition: all 0.15s; font-size: 11px; color: var(--green-text); }
+.doc-check.checked { background: var(--green-bg); border-color: var(--green-border); }
+.doc-check.na-check { background: rgba(255,255,255,0.04); border-color: var(--border); cursor: default; color: var(--text3); }
+.doc-label-wrap { flex: 1; min-width: 120px; }
+.doc-label { font-size: 13px; color: var(--text); }
+.doc-label.done { color: var(--text3); text-decoration: line-through; }
+.doc-label.na-lbl { color: var(--text3); }
+.training-sub { font-size: 11px; color: var(--text3); margin-top: 2px; line-height: 1.6; }
+.doc-extras { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* ── Controls ── */
+.xwrap { display: flex; align-items: center; gap: 5px; }
+.xlabel { font-size: 11px; color: var(--text3); white-space: nowrap; }
+.date-inp { font-family: 'Inter', sans-serif; font-size: 12px; padding: 4px 8px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); width: 136px; }
+.date-inp:focus { outline: none; border-color: var(--accent); }
+.exp-badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.exp-badge.expired { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+.exp-badge.soon { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+.exp-badge.ok { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+.app-select { font-family: 'Inter', sans-serif; font-size: 12px; padding: 4px 8px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); }
+.app-select:focus { outline: none; border-color: var(--accent); }
+.yn-toggle { display: flex; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border2); flex-shrink: 0; }
+.yn-btn { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; padding: 4px 12px; background: transparent; border: none; cursor: pointer; color: var(--text3); transition: all 0.12s; }
+.yn-btn:not(:last-child) { border-right: 1px solid var(--border2); }
+.yn-btn.y-active { background: var(--green-bg); color: var(--green-text); }
+.yn-btn.n-active { background: var(--red-bg); color: var(--red-text); }
+
+/* ── Action buttons ── */
+.abtn-group { display: flex; gap: 4px; }
+.abtn { display: inline-flex; align-items: center; gap: 4px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: var(--radius); border: 1px solid var(--border2); background: transparent; color: var(--text3); cursor: pointer; text-decoration: none; white-space: nowrap; transition: all 0.12s; }
+.abtn:hover { background: var(--surface2); color: var(--text); }
+.abtn.upload-btn:hover { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
+.abtn.uploaded-btn { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); pointer-events: none; }
+.abtn.view-btn { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
+.abtn.view-btn:hover { opacity: 0.85; }
+.abtn.no-link { border-style: dashed; opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+/* ── Add candidate ── */
+.add-cand-btn { width: 100%; padding: 10px; border: 1.5px dashed var(--border2); border-radius: var(--radius-lg); background: transparent; color: var(--text3); cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.12s; margin-top: 4px; }
+.add-cand-btn:hover { background: var(--surface); color: var(--text); border-color: var(--accent); }
+
+/* ── Tracker page ── */
+.tracker-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.tracker-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tracker-table th { background: rgba(0,0,0,0.3); color: var(--text3); font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tracker-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tracker-table tr:last-child td { border-bottom: none; }
+.tracker-table tr:hover td { background: rgba(255,255,255,0.02); }
+.tracker-pct { display: flex; align-items: center; gap: 8px; }
+.tracker-bar { width: 60px; height: 4px; background: var(--border2); border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+.tracker-fill { height: 100%; border-radius: 99px; }
+.missing-chip { display: inline-block; font-size: 10px; background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); padding: 1px 7px; border-radius: 999px; margin: 1px; white-space: nowrap; }
+
+/* ── Setup page ── */
+.setup-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1rem; }
+.setup-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.setup-card p { font-size: 13px; color: var(--text2); margin-bottom: 1rem; line-height: 1.6; }
+.setup-sec-title { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin: 1rem 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--border); }
+.folder-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.folder-row label { font-size: 13px; color: var(--text2); width: 210px; flex-shrink: 0; }
+.folder-row input { flex: 1; font-family: 'Inter', sans-serif; font-size: 12px; padding: 7px 11px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); transition: border-color 0.15s; }
+.folder-row input:focus { outline: none; border-color: var(--accent); }
+.folder-row input::placeholder { color: var(--text3); }
+.test-lnk { font-size: 11px; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.test-lnk:hover { text-decoration: underline; }
+.save-setup-btn { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; padding: 9px 22px; border-radius: var(--radius); background: var(--accent); color: white; border: none; cursor: pointer; margin-top: 1rem; transition: opacity 0.15s; }
+.save-setup-btn:hover { opacity: 0.9; }
+.azure-info { background: var(--accent-bg); border: 1px solid var(--accent-border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+.azure-info h4 { font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+.azure-info p { font-size: 12px; color: var(--text2); line-height: 1.6; margin: 0; }
+.azure-step { display: flex; gap: 10px; margin-bottom: 8px; align-items: flex-start; }
+.azure-step-num { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: white; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.azure-step p { font-size: 12px; color: var(--text2); margin: 0; line-height: 1.5; }
+.azure-step code { background: var(--surface2); color: var(--accent); padding: 1px 5px; border-radius: 3px; font-size: 11px; }
+
+/* ── Modal ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 1rem; backdrop-filter: blur(4px); }
+.modal-box { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-xl); padding: 1.5rem; width: 100%; max-width: 440px; }
+.modal-box h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.modal-box p { font-size: 13px; color: var(--text2); margin-bottom: 1rem; line-height: 1.5; }
+.modal-box input, .modal-box select { width: 100%; font-family: 'Inter', sans-serif; font-size: 13px; padding: 9px 12px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); margin-bottom: 10px; transition: border-color 0.15s; }
+.modal-box input:focus, .modal-box select:focus { outline: none; border-color: var(--accent); }
+.modal-box input::placeholder { color: var(--text3); }
+.modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.mbtn { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; padding: 9px 20px; border-radius: var(--radius); cursor: pointer; transition: all 0.12s; }
+.mbtn.cancel { background: transparent; border: 1px solid var(--border2); color: var(--text2); }
+.mbtn.cancel:hover { background: var(--surface2); }
+.mbtn.confirm { background: var(--accent); color: white; border: 1px solid var(--accent); }
+.mbtn.confirm:hover { opacity: 0.9; }
+
+/* ── Upload modal ── */
+.upload-drop { border: 2px dashed var(--border2); border-radius: var(--radius-lg); padding: 2rem; text-align: center; color: var(--text3); margin-bottom: 1rem; transition: all 0.15s; cursor: pointer; }
+.upload-drop:hover, .upload-drop.drag-over { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+.upload-drop .upload-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+.upload-drop p { font-size: 13px; margin: 0; }
+.upload-drop small { font-size: 11px; color: var(--text3); }
+.upload-progress { background: var(--surface2); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+.upload-progress .up-name { flex: 1; font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-progress .up-status { font-size: 12px; color: var(--text3); white-space: nowrap; }
+.up-bar-track { height: 3px; background: var(--border); border-radius: 99px; margin-top: 6px; overflow: hidden; }
+.up-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s; }
+
+/* ── Toast ── */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface2); color: var(--text); font-size: 13px; font-weight: 500; padding: 12px 18px; border-radius: var(--radius-lg); border: 1px solid var(--border2); z-index: 300; opacity: 0; transform: translateY(10px); transition: all 0.25s; pointer-events: none; display: flex; align-items: center; gap: 8px; max-width: 320px; }
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.success { border-color: var(--green-border); }
+.toast.error { border-color: var(--red-border); }
+.toast-icon { font-size: 16px; flex-shrink: 0; }
+
+/* ── Empty state ── */
+.empty-state { text-align: center; padding: 4rem 1rem; color: var(--text3); }
+.empty-state .ei { font-size: 40px; margin-bottom: 14px; opacity: 0.4; }
+.empty-state h3 { font-size: 16px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+.empty-state p { font-size: 13px; }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .summary-grid { grid-template-columns: repeat(2,1fr); }
+  .header { padding: 0 1rem; }
+  .main { padding: 1rem; }
+  .pct-track { width: 50px; }
+  .app-name { display: none; }
+  .folder-row { flex-wrap: wrap; }
+  .folder-row label { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="header">
+    <div class="header-left">
+      <div class="logo" id="logo-text">C</div>
+      <div>
+        <div class="app-name" id="app-name-display">Home Instead HR Helper</div>
+        <div class="app-sub">Caregiver Pre-Hire Documents</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="hbtn" onclick="exportCSV()">&#8595; Export CSV</button>
+      <button class="hbtn primary" onclick="addCandModal(null)">+ Add Candidate</button>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <div class="nav-tab active" onclick="switchPage('checklist',this)">&#9776; Checklist</div>
+    <div class="nav-tab" onclick="switchPage('tracker',this)">&#9783; Tracker</div>
+    <div class="nav-tab" onclick="switchPage('setup',this)">&#9881; Setup</div>
+  </nav>
+
+  <main class="main">
+
+    <!-- CHECKLIST PAGE -->
+    <div class="page active" id="page-checklist">
+      <div class="summary-grid" id="summary-grid"></div>
+      <div id="alert-area"></div>
+      <div id="checklist-main"></div>
+    </div>
+
+    <!-- TRACKER PAGE -->
+    <div class="page" id="page-tracker">
+      <div style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:16px;font-weight:600;margin-bottom:2px">Candidate tracker</div>
+          <div style="font-size:13px;color:var(--text3)">Real-time overview of all candidates and missing documents</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <select id="filter-site" class="app-select" onchange="renderTracker()" style="font-size:12px">
+            <option value="">All sites</option>
+            <option value="Natick">Natick</option>
+            <option value="Sturbridge">Sturbridge</option>
+            <option value="Northborough">Northborough</option>
+          </select>
+          <select id="filter-status" class="app-select" onchange="renderTracker()" style="font-size:12px">
+            <option value="">All statuses</option>
+            <option value="complete">Complete</option>
+            <option value="progress">In progress</option>
+          </select>
+        </div>
+      </div>
+      <div id="tracker-content"></div>
+    </div>
+
+    <!-- SETUP PAGE -->
+    <div class="page" id="page-setup">
+      <div class="azure-info">
+        <h4>&#9432; Azure Storage setup — one time only</h4>
+        <p>To enable real document uploads, paste your Azure Blob Storage connection string and container name below. Documents will be stored securely in Azure and linked back here with a View button. Follow the setup guide at the bottom of this page.</p>
+      </div>
+      <div class="setup-card">
+        <h3>&#9881; App settings</h3>
+        <p>Customize the app name and configure document storage.</p>
+        <div class="setup-sec-title">Branding</div>
+        <div class="folder-row"><label>App / company name</label><input type="text" id="setup-appname" placeholder="Your organization name" /></div>
+        <div class="setup-sec-title">Azure storage (for document uploads)</div>
+        <div class="folder-row"><label>Azure Storage account name</label><input type="text" id="setup-account" placeholder="e.g. caregiverdocs" /></div>
+        <div class="folder-row"><label>Azure container name</label><input type="text" id="setup-container" placeholder="e.g. candidate-documents" /></div>
+        <div class="folder-row"><label>SAS token (from Azure portal)</label><input type="text" id="setup-sas" placeholder="?sv=2022-11-02&ss=b..." /></div>
+        <div class="setup-sec-title">OneDrive folder links (fallback — paste shared folder URLs)</div>
+        <div id="folder-link-rows"></div>
+        <button class="save-setup-btn" onclick="saveSetup()">&#10003; Save settings</button>
+      </div>
+
+      <div class="setup-card">
+        <h3>&#128196; Azure setup guide</h3>
+        <p>Follow these steps once to get document upload working. Takes about 20 minutes.</p>
+        <div class="azure-step"><div class="azure-step-num">1</div><p>Go to <strong>portal.azure.com</strong> and sign in with your Microsoft account.</p></div>
+        <div class="azure-step"><div class="azure-step-num">2</div><p>Click <strong>Create a resource</strong> → search <strong>Storage account</strong> → Create. Give it a name like <code>caregiverdocs</code>. Choose the free/lowest tier.</p></div>
+        <div class="azure-step"><div class="azure-step-num">3</div><p>Inside your storage account, click <strong>Containers</strong> → <strong>+ Container</strong>. Name it <code>candidate-documents</code>. Set access to <strong>Private</strong>.</p></div>
+        <div class="azure-step"><div class="azure-step-num">4</div><p>Click <strong>Shared access signature</strong> in the left menu. Check all permissions, set expiry to 2 years from now, click <strong>Generate SAS</strong>. Copy the SAS token (starts with <code>?sv=</code>).</p></div>
+        <div class="azure-step"><div class="azure-step-num">5</div><p>Paste your storage account name, container name, and SAS token into the fields above and click Save. Document uploads will now work.</p></div>
+        <div class="azure-step"><div class="azure-step-num">6</div><p>To host this app: In Azure, create a <strong>Static Web App</strong> (free tier). Upload this HTML file. You get a public URL to share with your coordinators.</p></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal area -->
+<div id="modal-area"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'caregiver_app_v1';
+const SITES = ['Natick','Sturbridge','Northborough'];
+const MANDATORY_TRAININGS = ['Safety for Client','Safety for Care Professional','Maintaining Professional Boundaries','Relationship Fundamentals','Introduction to Dementia'];
+
+const DOCS = {
+  pre: [
+    {id:'app',        label:'Application — Part 1 & 2',           expiry:false, conditional:false},
+    {id:'bgrel',      label:'Background Check Release',            expiry:false, conditional:false},
+    {id:'sscard',     label:'Social Security Card',                expiry:false, conditional:false},
+    {id:'i9doc',      label:'I9 Document',                         expiry:false, conditional:false},
+    {id:'dl',         label:"Driver's License",                    expiry:true,  conditional:false},
+    {id:'carreg',     label:'Car Registration',                    expiry:true,  conditional:false},
+    {id:'carins',     label:'Car Insurance',                       expiry:true,  conditional:false},
+    {id:'cori_info',  label:'CORI Info Sheet',                     expiry:false, conditional:false},
+    {id:'ma_cori',    label:'MA CORI Check',                       expiry:false, conditional:false},
+    {id:'accurate',   label:'AccurateNow Report',                  expiry:false, conditional:false},
+    {id:'outstate',   label:'Out of State Report',                 expiry:false, conditional:true},
+    {id:'nurse_reg',  label:'Nurse Registry Check',                expiry:false, conditional:true},
+  ],
+  ori: [
+    {id:'drug_pol',   label:'Drug Policy',                         expiry:false, conditional:false},
+    {id:'drug_screen',label:'Pre-Employment Drug Screen',          expiry:false, conditional:false, dateField:true},
+    {id:'i9signed',   label:'Completed & Signed I9',               expiry:false, conditional:false},
+    {id:'adobe_pkt',  label:'Employment Adobe Packet',             expiry:false, conditional:false},
+    {id:'trainings',  label:'Mandatory Trainings (5)',             expiry:false, conditional:false, isTrainingGroup:true},
+    {id:'tr_personal',label:'Personal Care Training (optional)',   expiry:false, conditional:true},
+  ],
+  opt: [
+    {id:'covid_vax',  label:'COVID Vaccination Card',              expiry:false, conditional:false},
+    {id:'physical',   label:'Physical Exam',                       expiry:true,  conditional:false},
+    {id:'tb_test',    label:'TB Test',                             expiry:true,  conditional:false},
+    {id:'cert',       label:'CNA / HHA / PCA Certificate',         expiry:false, conditional:true},
+  ]
+};
+const ALL_DOCS = [...DOCS.pre, ...DOCS.ori, ...DOCS.opt];
+
+function makeDocs() {
+  const d = {};
+  ALL_DOCS.forEach(doc => { d[doc.id] = {collected:false,expiry:'',applicable:'yes',date:'',uploaded:false,fileUrl:'',fileName:''}; });
+  return d;
+}
+
+let state = {
+  candidates: [],
+  nextId: 1,
+  folderLinks: {},
+  appName: 'Home Instead HR Helper',
+  azureAccount: '',
+  azureContainer: '',
+  azureSas: '',
+};
+ALL_DOCS.forEach(d => { state.folderLinks[d.id] = ''; });
+
+let modal = null;
+let uploadTarget = null;
+
+// ── Persistence ──
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const loaded = JSON.parse(raw);
+    state = loaded;
+    ALL_DOCS.forEach(doc => {
+      if (!state.folderLinks[doc.id]) state.folderLinks[doc.id] = '';
+    });
+    state.candidates.forEach(c => {
+      ALL_DOCS.forEach(doc => {
+        if (!c.docs[doc.id]) c.docs[doc.id] = {collected:false,expiry:'',applicable:'yes',date:'',uploaded:false,fileUrl:'',fileName:''};
+        if (c.docs[doc.id].applicable === undefined) c.docs[doc.id].applicable = 'yes';
+        if (c.docs[doc.id].uploaded === undefined) c.docs[doc.id].uploaded = false;
+        if (!c.docs[doc.id].fileUrl) c.docs[doc.id].fileUrl = '';
+        if (!c.docs[doc.id].fileName) c.docs[doc.id].fileName = '';
+      });
+    });
+  } catch(e) {}
+}
+
+// ── Toast ──
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  const icon = type==='success'?'✓':type==='error'?'✕':'ℹ';
+  t.innerHTML = `<span class="toast-icon">${icon}</span>${msg}`;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+// ── Page switching ──
+function switchPage(name, tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  tab.classList.add('active');
+  if (name === 'tracker') renderTracker();
+  if (name === 'setup') renderSetup();
+}
+
+// ── Helpers ──
+function initials(n) { return n.split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2); }
+function siteColor(site) {
+  if (site==='Natick') return {color:'var(--natick)',bg:'var(--natick-bg)'};
+  if (site==='Sturbridge') return {color:'var(--sturbridge)',bg:'var(--sturbridge-bg)'};
+  return {color:'var(--northborough)',bg:'var(--northborough-bg)'};
+}
+function expiryStatus(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr), now = new Date(); now.setHours(0,0,0,0);
+  const diff = Math.round((d-now)/(1000*60*60*24));
+  if (diff < 0) return {label:'Expired',cls:'expired'};
+  if (diff <= 90) return {label:diff+'d left',cls:'soon'};
+  return {label:'Valid',cls:'ok'};
+}
+function isEffectivelyDone(cand, doc) {
+  const ds = cand.docs[doc.id], app = ds.applicable||'yes';
+  if (doc.conditional && (app==='na'||app==='no')) return true;
+  return ds.collected;
+}
+function countCollected(cand) { return ALL_DOCS.filter(doc=>isEffectivelyDone(cand,doc)).length; }
+function expiryAlerts() {
+  const alerts = [];
+  state.candidates.forEach(c => {
+    ALL_DOCS.filter(d=>d.expiry).forEach(doc => {
+      const s = expiryStatus(c.docs[doc.id].expiry);
+      if (s && s.cls !== 'ok') alerts.push({name:c.name,doc:doc.label,status:s});
+    });
+  });
+  return alerts;
+}
+function missingDocs(cand) {
+  return ALL_DOCS.filter(d => !d.conditional && !isEffectivelyDone(cand,d)).map(d=>d.label);
+}
+
+// ── Azure upload ──
+async function uploadToAzure(file, candName, docId) {
+  if (!state.azureAccount || !state.azureContainer || !state.azureSas) return null;
+  const ext = file.name.split('.').pop();
+  const safeName = candName.replace(/\s+/g,'_');
+  const blobName = `${safeName}/${docId}_${Date.now()}.${ext}`;
+  const url = `https://${state.azureAccount}.blob.core.windows.net/${state.azureContainer}/${blobName}${state.azureSas}`;
+  try {
+    const res = await fetch(url, {
+      method: 'PUT',
+      headers: { 'x-ms-blob-type': 'BlockBlob', 'Content-Type': file.type },
+      body: file
+    });
+    if (res.ok) {
+      return `https://${state.azureAccount}.blob.core.windows.net/${state.azureContainer}/${blobName}${state.azureSas}`;
+    }
+    return null;
+  } catch(e) { return null; }
+}
+
+// ── Render summary ──
+function renderSummary() {
+  const total = state.candidates.length;
+  const complete = state.candidates.filter(c=>countCollected(c)===ALL_DOCS.length).length;
+  const missing = state.candidates.reduce((a,c)=>a+ALL_DOCS.filter(d=>!isEffectivelyDone(c,d)).length,0);
+  const exp = expiryAlerts().length;
+  document.getElementById('summary-grid').innerHTML = `
+    <div class="summary-card"><div class="slabel">Candidates</div><div class="svalue blue">${total}</div></div>
+    <div class="summary-card"><div class="slabel">Complete</div><div class="svalue green">${complete}</div></div>
+    <div class="summary-card"><div class="slabel">Missing docs</div><div class="svalue red">${missing}</div></div>
+    <div class="summary-card"><div class="slabel">Expiry alerts</div><div class="svalue amber">${exp}</div></div>`;
+}
+
+function renderAlerts() {
+  const alerts = expiryAlerts();
+  const el = document.getElementById('alert-area');
+  if (!alerts.length) { el.innerHTML=''; return; }
+  const chips = alerts.slice(0,4).map(a=>`<span class="alert-chip ${a.status.cls}">${a.name} — ${a.doc}: ${a.status.label}</span>`).join('');
+  const more = alerts.length>4 ? `<span style="font-size:12px;color:var(--amber-text)">+${alerts.length-4} more</span>` : '';
+  el.innerHTML = `<div class="alert-banner">&#9888; Expiry alerts: ${chips}${more}</div>`;
+}
+
+// ── Action buttons ──
+function actionBtns(cand, doc) {
+  const ds = cand.docs[doc.id];
+  const link = state.folderLinks[doc.id];
+  const hasAzure = state.azureAccount && state.azureSas;
+  let h = '<div class="abtn-group">';
+  if (ds.uploaded && ds.fileUrl) {
+    h += `<span class="abtn uploaded-btn">&#10003; Uploaded</span>`;
+    h += `<a class="abtn view-btn" href="${ds.fileUrl}" target="_blank">&#128193; View doc</a>`;
+  } else if (ds.uploaded && link) {
+    h += `<span class="abtn uploaded-btn">&#10003; Uploaded</span>`;
+    h += `<a class="abtn view-btn" href="${link}" target="_blank">&#128193; View folder</a>`;
+  } else if (hasAzure) {
+    h += `<button class="abtn upload-btn" onclick="openUploadModal(${cand.id},'${doc.id}')">&#8593; Upload doc</button>`;
+    if (link) h += `<a class="abtn" href="${link}" target="_blank">&#128193; Folder</a>`;
+  } else if (link) {
+    h += `<a class="abtn upload-btn" href="${link}" target="_blank" onclick="markUploaded(${cand.id},'${doc.id}')">&#8593; Upload to folder</a>`;
+  } else {
+    h += `<button class="abtn no-link" disabled>&#8593; Upload</button>`;
+  }
+  h += '</div>';
+  return h;
+}
+
+// ── Doc row ──
+function docRow(cand, doc) {
+  const ds = cand.docs[doc.id], app = ds.applicable||'yes';
+  const isNA = doc.conditional && (app==='na'||app==='no');
+  const checked = ds.collected && !isNA;
+  let rowStyle = isNA ? 'opacity:0.5;' : '';
+
+  if (doc.isTrainingGroup) {
+    const link = state.folderLinks[doc.id];
+    const hasAzure = state.azureAccount && state.azureSas;
+    const sub = MANDATORY_TRAININGS.join(' · ');
+    let upSection = '<div class="abtn-group">';
+    if (ds.uploaded && ds.fileUrl) {
+      upSection += `<span class="abtn uploaded-btn">&#10003; Uploaded</span><a class="abtn view-btn" href="${ds.fileUrl}" target="_blank">&#128193; View</a>`;
+    } else if (hasAzure) {
+      upSection += `<button class="abtn upload-btn" onclick="openUploadModal(${cand.id},'${doc.id}')">&#8593; Upload all</button>`;
+    } else if (link) {
+      upSection += `<a class="abtn upload-btn" href="${link}" target="_blank" onclick="markUploaded(${cand.id},'${doc.id}')">&#8593; Upload all</a>`;
+    } else {
+      upSection += `<button class="abtn no-link" disabled>&#8593; Upload all</button>`;
+    }
+    upSection += '</div>';
+    return `<div class="doc-row" style="align-items:flex-start">
+      <div class="doc-check ${ds.collected?'checked':''}" onclick="toggleDoc(${cand.id},'${doc.id}')" style="margin-top:2px;flex-shrink:0">${ds.collected?'✓':''}</div>
+      <div class="doc-label-wrap" style="flex:1">
+        <div class="doc-label ${ds.collected?'done':''}">Mandatory Trainings (5)</div>
+        <div class="training-sub">${sub}</div>
+      </div>
+      <div class="doc-extras" style="margin-top:2px">
+        <div class="yn-toggle">
+          <button class="yn-btn ${ds.collected?'y-active':''}" onclick="setCompleted(${cand.id},'${doc.id}',true)">Yes</button>
+          <button class="yn-btn ${!ds.collected?'n-active':''}" onclick="setCompleted(${cand.id},'${doc.id}',false)">No</button>
+        </div>
+        ${upSection}
+      </div>
+    </div>`;
+  }
+
+  let chkCls = checked?'checked':isNA?'na-check':'';
+  let chkInner = checked?'✓':isNA?'—':'';
+  let lblCls = checked?'done':isNA?'na-lbl':'';
+  let extras = '';
+  if (!isNA) extras += actionBtns(cand, doc);
+  if (doc.expiry) {
+    const s = expiryStatus(ds.expiry);
+    const badge = s ? `<span class="exp-badge ${s.cls}">${s.label}</span>` : '';
+    extras += `<div class="xwrap"><span class="xlabel">Expiry:</span><input class="date-inp" type="date" value="${ds.expiry||''}" onchange="setExpiry(${cand.id},'${doc.id}',this.value)" />${badge}</div>`;
+  }
+  if (doc.conditional) {
+    extras += `<div class="xwrap"><span class="xlabel">Applicable:</span>
+      <select class="app-select" onchange="setApplicable(${cand.id},'${doc.id}',this.value)">
+        <option value="yes" ${app==='yes'?'selected':''}>Yes</option>
+        <option value="no"  ${app==='no' ?'selected':''}>No</option>
+        <option value="na"  ${app==='na' ?'selected':''}>N/A</option>
+      </select></div>`;
+  }
+  if (doc.dateField) {
+    extras += `<div class="xwrap"><span class="xlabel">Date:</span><input class="date-inp" type="date" value="${ds.date||''}" onchange="setDate(${cand.id},'${doc.id}',this.value)" /></div>`;
+  }
+  const clk = isNA ? '' : ` onclick="toggleDoc(${cand.id},'${doc.id}')"`;
+  return `<div class="doc-row" style="${rowStyle}">
+    <div class="doc-check ${chkCls}"${clk}>${chkInner}</div>
+    <div class="doc-label-wrap"><span class="doc-label ${lblCls}">${doc.label}</span></div>
+    <div class="doc-extras">${extras}</div>
+  </div>`;
+}
+
+// ── Candidate card ──
+function candCard(cand) {
+  const collected = countCollected(cand), total = ALL_DOCS.length;
+  const pct = Math.round((collected/total)*100);
+  const sc = siteColor(cand.site);
+  const barColor = pct===100?'var(--green)':pct>50?'var(--amber)':'var(--red)';
+  const statusLabel = pct===100?'Complete':pct>50?'In progress':'Needs docs';
+  const statusCls = pct===100?'complete':pct>50?'progress':'pending';
+  let body = '';
+  if (cand.open) {
+    const secs = [
+      {label:'Pre-orientation', docs:DOCS.pre},
+      {label:'Orientation',     docs:DOCS.ori},
+      {label:'Optional / good to have', docs:DOCS.opt},
+    ];
+    body = '<div class="doc-list">';
+    secs.forEach(sec => {
+      body += `<div class="subsec-hdr">${sec.label}</div>`;
+      sec.docs.forEach(doc => { body += docRow(cand,doc); });
+    });
+    body += '</div>';
+  }
+  return `<div class="cand-card">
+    <div class="cand-header" onclick="toggleCand(${cand.id})">
+      <div class="avatar" style="background:${sc.bg};color:${sc.color}">${initials(cand.name)}</div>
+      <div class="cand-info">
+        <div class="cand-name">${cand.name}</div>
+        <div class="cand-meta"><span style="color:${sc.color}">${cand.site}</span><span class="cand-meta-dot"></span><span>${cand.date||'No date'}</span></div>
+      </div>
+      <div class="pct-wrap">
+        <div class="pct-track"><div class="pct-fill" style="width:${pct}%;background:${barColor}"></div></div>
+        <span class="pct-num" style="color:${barColor}">${pct}%</span>
+      </div>
+      <span class="status-pill ${statusCls}">${statusLabel}</span>
+      <span class="chevron ${cand.open?'open':''}">&#8964;</span>
+    </div>
+    ${body}
+  </div>`;
+}
+
+// ── Checklist render ──
+function renderChecklist() {
+  renderSummary();
+  renderAlerts();
+  const SC = {
+    'Natick':       {bg:'rgba(96,165,250,0.08)',  color:'var(--natick)',       pill:'rgba(96,165,250,0.15)',  pillText:'var(--natick)'},
+    'Sturbridge':   {bg:'rgba(52,211,153,0.08)',  color:'var(--sturbridge)',   pill:'rgba(52,211,153,0.15)', pillText:'var(--sturbridge)'},
+    'Northborough': {bg:'rgba(167,139,250,0.08)', color:'var(--northborough)',pill:'rgba(167,139,250,0.15)',pillText:'var(--northborough)'},
+  };
+  let html = '';
+  SITES.forEach(site => {
+    const cands = state.candidates.filter(c=>c.site===site);
+    if (!cands.length) return;
+    const done = cands.filter(c=>countCollected(c)===ALL_DOCS.length).length;
+    const sc = SC[site];
+    html += `<div class="site-section">
+      <div class="site-header" style="background:${sc.bg}">
+        <span class="site-name" style="color:${sc.color}"><span class="site-dot" style="background:${sc.color}"></span>${site}</span>
+        <span class="site-pill" style="background:${sc.pill};color:${sc.pillText}">${done}/${cands.length} complete</span>
+      </div>
+      ${cands.map(c=>candCard(c)).join('')}
+      <button class="add-cand-btn" onclick="addCandModal('${site}')">+ Add candidate in ${site}</button>
+    </div>`;
+  });
+  if (!state.candidates.length) {
+    html = `<div class="empty-state"><div class="ei">&#128203;</div><h3>No candidates yet</h3><p>Click "+ Add Candidate" to get started</p></div>`;
+  }
+  document.getElementById('checklist-main').innerHTML = html;
+}
+
+// ── Tracker render ──
+function renderTracker() {
+  const filterSite = document.getElementById('filter-site')?.value || '';
+  const filterStatus = document.getElementById('filter-status')?.value || '';
+  let cands = state.candidates.filter(c => {
+    if (filterSite && c.site !== filterSite) return false;
+    const pct = Math.round((countCollected(c)/ALL_DOCS.length)*100);
+    if (filterStatus === 'complete' && pct < 100) return false;
+    if (filterStatus === 'progress' && pct === 100) return false;
+    return true;
+  });
+  if (!cands.length) {
+    document.getElementById('tracker-content').innerHTML = `<div class="empty-state"><div class="ei">&#128203;</div><h3>No candidates match</h3><p>Try changing the filters above</p></div>`;
+    return;
+  }
+  const rows = cands.map(c => {
+    const pct = Math.round((countCollected(c)/ALL_DOCS.length)*100);
+    const barColor = pct===100?'var(--green)':pct>50?'var(--amber)':'var(--red)';
+    const sc = siteColor(c.site);
+    const missing = missingDocs(c).slice(0,5);
+    const missingHtml = missing.length ? missing.map(m=>`<span class="missing-chip">${m}</span>`).join('') + (missingDocs(c).length>5?`<span class="missing-chip">+${missingDocs(c).length-5} more</span>`:'') : '<span style="font-size:12px;color:var(--green-text)">&#10003; All collected</span>';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:${sc.bg};color:${sc.color};width:30px;height:30px;font-size:11px">${initials(c.name)}</div><div><div style="font-weight:600">${c.name}</div><div style="font-size:11px;color:var(--text3)">${c.date||''}</div></div></div></td>
+      <td><span style="color:${sc.color};font-weight:500">${c.site}</span></td>
+      <td><div class="tracker-pct"><div class="tracker-bar"><div class="tracker-fill" style="width:${pct}%;background:${barColor}"></div></div><span style="font-size:13px;font-weight:600;color:${barColor}">${pct}%</span></div></td>
+      <td>${missingHtml}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('tracker-content').innerHTML = `<div class="tracker-table-wrap"><table class="tracker-table"><thead><tr><th>Candidate</th><th>Site</th><th>Progress</th><th>Missing documents</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// ── Setup render ──
+function renderSetup() {
+  document.getElementById('setup-appname').value = state.appName || '';
+  document.getElementById('setup-account').value = state.azureAccount || '';
+  document.getElementById('setup-container').value = state.azureContainer || '';
+  document.getElementById('setup-sas').value = state.azureSas || '';
+  const skipIds = [];
+  const rows = ALL_DOCS.filter(d=>!skipIds.includes(d.id)).map(doc => {
+    const val = state.folderLinks[doc.id] || '';
+    const tl = val ? `<a class="test-lnk" href="${val}" target="_blank">&#8599; Test</a>` : '';
+    return `<div class="folder-row"><label>${doc.label}</label><input type="text" placeholder="Paste OneDrive folder link..." value="${val}" oninput="updateFolderLink('${doc.id}',this.value)" />${tl}</div>`;
+  }).join('');
+  document.getElementById('folder-link-rows').innerHTML = rows;
+}
+
+function saveSetup() {
+  state.appName = document.getElementById('setup-appname').value.trim() || 'Home Instead HR Helper';
+  state.azureAccount = document.getElementById('setup-account').value.trim();
+  state.azureContainer = document.getElementById('setup-container').value.trim();
+  state.azureSas = document.getElementById('setup-sas').value.trim();
+  document.getElementById('app-name-display').textContent = state.appName;
+  document.getElementById('logo-text').textContent = state.appName.charAt(0).toUpperCase();
+  save();
+  toast('Settings saved', 'success');
+}
+
+function updateFolderLink(docId, val) {
+  state.folderLinks[docId] = val.trim();
+  save();
+}
+
+// ── Modal ──
+function renderModal() {
+  const el = document.getElementById('modal-area');
+  if (!modal) { el.innerHTML=''; return; }
+
+  if (modal.type === 'add') {
+    el.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal-box">
+        <h3>Add new candidate</h3>
+        <p>All documents will be set to pending. You can update as documents come in.</p>
+        <input type="text" id="m-name" placeholder="Full name" />
+        <input type="text" id="m-date" placeholder="Interview date (e.g. May 14, 2026)" />
+        <select id="m-site">${SITES.map(s=>`<option value="${s}" ${s===modal.site?'selected':''}>${s}</option>`).join('')}</select>
+        <div class="modal-btns">
+          <button class="mbtn cancel" onclick="closeModal()">Cancel</button>
+          <button class="mbtn confirm" onclick="submitCandidate()">Add candidate</button>
+        </div>
+      </div>
+    </div>`;
+    setTimeout(() => { const n=document.getElementById('m-name'); if(n) n.focus(); }, 50);
+  }
+
+  if (modal.type === 'upload') {
+    const doc = ALL_DOCS.find(d=>d.id===modal.docId);
+    const cand = state.candidates.find(c=>c.id===modal.candId);
+    el.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal-box">
+        <h3>Upload document</h3>
+        <p>Uploading <strong>${doc?.label}</strong> for <strong>${cand?.name}</strong>. File will be stored in Azure and linked here.</p>
+        <div class="upload-drop" id="upload-drop" onclick="document.getElementById('file-picker').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+          <span class="upload-icon">&#8593;</span>
+          <p>Click to choose a file or drag it here</p>
+          <small>PDF, JPG, PNG — max 10MB</small>
+        </div>
+        <input type="file" id="file-picker" style="display:none" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFilePick(event)" />
+        <div id="upload-progress-area"></div>
+        <div class="modal-btns">
+          <button class="mbtn cancel" onclick="closeModal()">Cancel</button>
+        </div>
+      </div>
+    </div>`;
+  }
+}
+
+async function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-drop')?.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) await processUpload(file);
+}
+async function handleFilePick(e) {
+  const file = e.target.files[0];
+  if (file) await processUpload(file);
+}
+
+async function processUpload(file) {
+  const area = document.getElementById('upload-progress-area');
+  if (!area) return;
+  area.innerHTML = `<div class="upload-progress"><span class="up-name">${file.name}</span><span class="up-status">Uploading...</span><div class="up-bar-track"><div class="up-bar-fill" id="up-fill" style="width:0%"></div></div></div>`;
+  let fill = document.getElementById('up-fill');
+  let prog = 0;
+  const interval = setInterval(() => { prog = Math.min(prog+15,85); if(fill) fill.style.width=prog+'%'; }, 200);
+  const cand = state.candidates.find(c=>c.id===modal.candId);
+  const url = await uploadToAzure(file, cand?.name||'unknown', modal.docId);
+  clearInterval(interval);
+  if (fill) fill.style.width = '100%';
+  if (url) {
+    const c = state.candidates.find(c=>c.id===modal.candId);
+    if (c) { c.docs[modal.docId].uploaded=true; c.docs[modal.docId].collected=true; c.docs[modal.docId].fileUrl=url; c.docs[modal.docId].fileName=file.name; }
+    save();
+    toast('Document uploaded successfully', 'success');
+    closeModal();
+    renderChecklist();
+  } else {
+    area.innerHTML = `<div style="color:var(--red-text);font-size:13px;padding:8px 0">Upload failed — check your Azure settings in Setup, or use the OneDrive folder link instead.</div>`;
+    toast('Upload failed — check Azure settings', 'error');
+  }
+}
+
+// ── Actions ──
+function mutate(fn) { fn(); save(); renderChecklist(); }
+function toggleDoc(cid,did){ mutate(()=>{ const c=state.candidates.find(c=>c.id===cid); if(c)c.docs[did].collected=!c.docs[did].collected; }); }
+function setCompleted(cid,did,val){ mutate(()=>{ const c=state.candidates.find(c=>c.id===cid); if(c)c.docs[did].collected=val; }); }
+function markUploaded(cid,did){ const c=state.candidates.find(c=>c.id===cid); if(c){c.docs[did].uploaded=true;c.docs[did].collected=true;save();setTimeout(renderChecklist,300);} }
+function setExpiry(cid,did,val){ mutate(()=>{ const c=state.candidates.find(c=>c.id===cid); if(c)c.docs[did].expiry=val; }); }
+function setApplicable(cid,did,val){ mutate(()=>{ const c=state.candidates.find(c=>c.id===cid); if(c)c.docs[did].applicable=val; }); }
+function setDate(cid,did,val){ mutate(()=>{ const c=state.candidates.find(c=>c.id===cid); if(c)c.docs[did].date=val; }); }
+function toggleCand(cid){ mutate(()=>{ const c=state.candidates.find(c=>c.id===cid); if(c)c.open=!c.open; }); }
+function addCandModal(site){ modal={type:'add',site:site||SITES[0]}; renderModal(); }
+function openUploadModal(cid,did){ modal={type:'upload',candId:cid,docId:did}; renderModal(); }
+function closeModal(){ modal=null; renderModal(); }
+function submitCandidate(){
+  const name=document.getElementById('m-name').value.trim();
+  const date=document.getElementById('m-date').value.trim();
+  const site=document.getElementById('m-site').value;
+  if(!name)return;
+  mutate(()=>{ state.candidates.push({id:state.nextId++,name,site,date,docs:makeDocs(),open:true}); modal=null; });
+}
+
+// ── CSV Export ──
+function exportCSV(){
+  const today=new Date().toLocaleDateString('en-US');
+  const headers=['Export Date','Candidate','Site','Date','% Complete',...ALL_DOCS.map(d=>d.isTrainingGroup?'Mandatory Trainings (5)':d.label),...ALL_DOCS.filter(d=>d.expiry).map(d=>d.label+' Expiry'),'Missing Documents'];
+  const rows=state.candidates.map(c=>{
+    const pct=Math.round((countCollected(c)/ALL_DOCS.length)*100)+'%';
+    const statuses=ALL_DOCS.map(doc=>{ const ds=c.docs[doc.id],app=ds.applicable||'yes'; if(doc.conditional&&(app==='na'||app==='no'))return app.toUpperCase(); return ds.collected?'Collected':'Pending'; });
+    const expDates=ALL_DOCS.filter(d=>d.expiry).map(doc=>c.docs[doc.id].expiry||'');
+    const miss=missingDocs(c).join('; ');
+    return[today,c.name,c.site,c.date||'',pct,...statuses,...expDates,miss];
+  });
+  const esc=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const csv=[headers,...rows].map(r=>r.map(esc).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='Caregiver_Checklist_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  URL.revokeObjectURL(url);
+  toast('CSV exported', 'success');
+}
+
+// ── Init ──
+load();
+document.getElementById('app-name-display').textContent = state.appName || 'Home Instead HR Helper';
+document.getElementById('logo-text').textContent = 'H';
+renderChecklist();
+</script>
+</body>
+</html>
